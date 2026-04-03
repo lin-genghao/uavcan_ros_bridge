@@ -10,7 +10,7 @@ set(CMAKE_CXX_FLAGS "-Wall -Wextra -pedantic -std=c++11")
 ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
 ## is used, also find other catkin packages
 find_package(catkin REQUIRED COMPONENTS
-  sam_msgs
+  # sam_msgs
   geometry_msgs
   roscpp
   sensor_msgs
@@ -28,6 +28,7 @@ add_message_files(
   UavcanNodeStatusNamedArray.msg
   ESCStatus.msg
   CircuitStatus.msg
+  VehicleState1Hz.msg
 )
 
 ## Generate services in the 'srv' folder

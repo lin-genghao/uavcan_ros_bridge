@@ -10,7 +10,7 @@ set(CMAKE_CXX_FLAGS "-Wall -Wextra -pedantic -std=c++11")
 ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
 ## is used, also find other catkin packages
 find_package(catkin REQUIRED COMPONENTS
-  sam_msgs
+  # sam_msgs
   geometry_msgs
   roscpp
   sensor_msgs
@@ -107,6 +107,7 @@ catkin_package(
     uav_to_ros_sensor_pressure
     uav_to_ros_esc_status
     uav_to_ros_circuit_status
+    uav_to_ros_vehicle_state_1hz
     ros_to_uav_command
     ros_to_uav_rpm_command
     ros_to_uav_array_command
@@ -178,6 +179,10 @@ add_library(uav_to_ros_circuit_status
   src/uav_to_ros/circuit_status.cpp
 )
 
+add_library(uav_to_ros_vehicle_state_1hz
+  src/uav_to_ros/vehicle_state_1hz.cpp
+)
+
 #add_library(uav_to_ros_actuator_status
 #  src/uav_to_ros/actuator_status.cpp
 #)
@@ -190,9 +195,10 @@ add_library(ros_to_uav_rpm_command
   src/ros_to_uav/rpm_command.cpp
 )
 
-add_library(ros_to_uav_array_command
-  src/ros_to_uav/array_command.cpp
-)
+# Disabled in this workspace because sam_msgs is not available.
+# add_library(ros_to_uav_array_command
+#   src/ros_to_uav/array_command.cpp
+# )
 
 #add_library(ros_to_uav_percent_stamped
 #  src/ros_to_uav/percent_stamped.cpp
@@ -242,10 +248,12 @@ add_dependencies(uav_to_ros_pressure ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catki
 add_dependencies(uav_to_ros_sensor_pressure ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
 add_dependencies(uav_to_ros_esc_status ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
 add_dependencies(uav_to_ros_circuit_status ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
+add_dependencies(uav_to_ros_vehicle_state_1hz ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
+add_dependencies(uav_to_ros_vehicle_state_1hz uavcan_ros_msgs_generate_messages_cpp)
 #add_dependencies(uav_to_ros_actuator_status ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 add_dependencies(ros_to_uav_command ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
 add_dependencies(ros_to_uav_rpm_command ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
-add_dependencies(ros_to_uav_array_command ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
+# add_dependencies(ros_to_uav_array_command ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
 #add_dependencies(ros_to_uav_percent_stamped ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 #add_dependencies(ros_to_uav_ballast_angles ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 add_dependencies(ros_to_uav_uavcan_node_info ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS} dsdlc libuavcan_dsdlc)
@@ -263,6 +271,7 @@ target_link_libraries(uavcan_to_ros_bridge
   uav_to_ros_sensor_pressure
   uav_to_ros_esc_status
   uav_to_ros_circuit_status
+  uav_to_ros_vehicle_state_1hz
   ${catkin_LIBRARIES}
   #${UAVCAN_LIB}
   uavcan
@@ -273,7 +282,6 @@ target_link_libraries(ros_to_uavcan_bridge
   uavcan_platform_linux
   ros_to_uav_command
   ros_to_uav_rpm_command
-  ros_to_uav_array_command
   ${catkin_LIBRARIES}
   #${UAVCAN_LIB}
   uavcan
@@ -310,6 +318,7 @@ target_link_libraries(ros_to_uavcan_services
 
 ## Mark executables and/or libraries for installation
 install(TARGETS 
+    uavcan_platform_linux
     uav_to_ros_imu
     uav_to_ros_gps_fix
     uav_to_ros_battery_state
@@ -318,12 +327,15 @@ install(TARGETS
     uav_to_ros_sensor_pressure
     uav_to_ros_esc_status
     uav_to_ros_circuit_status
+    uav_to_ros_vehicle_state_1hz
     ros_to_uav_command
     ros_to_uav_rpm_command
-    ros_to_uav_array_command
     ros_to_uav_uavcan_node_info
     ros_to_uav_uavcan_transport_stats
     ros_to_uav_uavcan_restart
+    uavcan_to_ros_bridge
+    ros_to_uavcan_bridge
+    ros_to_uavcan_services
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
@@ -334,6 +346,15 @@ install(DIRECTORY include/${PROJECT_NAME}/
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
   FILES_MATCHING PATTERN "*.h"
   PATTERN ".svn" EXCLUDE
+)
+
+install(DIRECTORY launch/
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
+  USE_SOURCE_PERMISSIONS
+  PATTERN "*.sh" PERMISSIONS
+    OWNER_READ OWNER_WRITE OWNER_EXECUTE
+    GROUP_READ GROUP_EXECUTE
+    WORLD_READ WORLD_EXECUTE
 )
 
 ## Mark other files for installation (e.g. launch and bag files, etc.)
